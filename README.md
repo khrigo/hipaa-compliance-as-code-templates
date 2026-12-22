@@ -1,5 +1,7 @@
 # HIPAA Compliance-as-Code Policy Templates
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25538552.svg)](https://doi.org/10.5281/zenodo.25538552)
+
 Generic, sanitized policy and schema templates illustrating five engineering practices for moving HIPAA Security Rule controls into the continuous-delivery pipeline and service platform. This repository is the open-source companion artifact to *"Compliance as Code for HIPAA-Regulated Telehealth Software Delivery: Five Engineering Practices"* (DOI: [10.2139/ssrn.7807939](https://doi.org/10.2139/ssrn.7807939)).
 
 > **Disclaimer:** These templates are architectural references for engineering teams. They do not constitute legal advice and contain no proprietary credentials, vendor configurations, or protected health information (PHI).

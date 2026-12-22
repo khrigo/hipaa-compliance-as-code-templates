@@ -4,6 +4,14 @@ title: "HIPAA Compliance-as-Code Policy Templates"
 type: software
 version: "1.0.0"
 license: MIT
+doi: "10.5281/zenodo.25538552"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25538552"
+    description: "Zenodo archive of version 1.0.1"
+  - type: doi
+    value: "10.5281/zenodo.25538551"
+    description: "Zenodo concept DOI (all versions)"
 authors:
   - family-names: Khrypchenko
     given-names: Ihor
