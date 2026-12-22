@@ -1,0 +1,61 @@
+# Compliance Test Suite & Compliant-by-Default Service Template Baseline
+# Companion template to Sections 4.4 and 4.5 of:
+# "Compliance as Code for HIPAA-Regulated Telehealth Software Delivery: Five Engineering Practices"
+# DOI: 10.2139/ssrn.7807939
+#
+# Inherited by every service via the platform service template and executed in CI
+# against running service instances on every build.
+
+schema_version: "1.0"
+suite_owner: "platform-engineering"
+
+compliance_tests:
+  - id: "COMP-TEST-01"
+    name: "PHI endpoints require authentication"
+    assertion: "Every route with phi_classification != 'none' returns HTTP 401/403 when called without valid credentials."
+    hipaa_mapping: "45 CFR 164.312(a)(1)"
+
+  - id: "COMP-TEST-02"
+    name: "Encrypted transport only"
+    assertion: "All PHI-bearing responses are served exclusively over TLS; plaintext HTTP is rejected or redirected before PHI exposure."
+    hipaa_mapping: "45 CFR 164.312(e)(1)"
+
+  - id: "COMP-TEST-03"
+    name: "Application logs contain no PHI patterns"
+    assertion: "Synthetic request suite runs against the service and asserts zero PHI pattern matches in emitted application logs."
+    hipaa_mapping: "45 CFR 164.312(a), (c)"
+
+  - id: "COMP-TEST-04"
+    name: "Data retention rules enforce policy expiry"
+    assertion: "Scheduled retention job deletes or archives synthetic test records older than the configured policy threshold."
+    hipaa_mapping: "45 CFR 164.312(c)(1)"
+
+  - id: "COMP-TEST-05"
+    name: "Inter-service PHI transfers use encrypted channels"
+    assertion: "Service-to-service calls carrying PHI require mTLS or verified TLS endpoints."
+    hipaa_mapping: "45 CFR 164.312(e)(1)"
+
+  - id: "COMP-TEST-06"
+    name: "Backups configured with encryption"
+    assertion: "Infrastructure-as-code definitions for persistent data stores enable encryption at rest for both primary volumes and automated backups."
+    hipaa_mapping: "45 CFR 164.312(a)(2)(iv)"
+
+service_template_baseline:
+  included_components:
+    - "phi-ci-detection-rules.yaml (CI pull-request gate)"
+    - "access-control-policy.yaml (authorization proxy route policy)"
+    - "audit-log-schema.json (automatic proxy audit emission)"
+    - "compliance-test-checklist.yaml (inherited CI compliance suite)"
+    - "encrypted-data-access-layer (approved PHI DAL package)"
+    - "compliance-monitoring-alerts (denied access spikes, policy drift, audit store health)"
+
+risk_tiered_review:
+  tier_1_high_regulatory_risk:
+    triggers: ["Changes affecting PHI pathways", "Authentication/authorization policies", "Financial transactions"]
+    required_checks: ["Automated CI compliance gates", "Security-focused human review"]
+  tier_2_standard:
+    triggers: ["Customer-facing changes not touching regulated data"]
+    required_checks: ["Automated CI compliance gates", "Standard peer code review"]
+  tier_3_low_risk:
+    triggers: ["Internal tooling", "Documentation"]
+    required_checks: ["Automated CI checks"]

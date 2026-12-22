@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use these compliance-as-code templates in your software delivery pipeline or research, please cite the accompanying paper."
+title: "HIPAA Compliance-as-Code Policy Templates"
+type: software
+version: "1.0.0"
+license: MIT
+authors:
+  - family-names: Khrypchenko
+    given-names: Ihor
+    orcid: "https://orcid.org/0009-0007-4064-1434"
+keywords:
+  - HIPAA
+  - compliance as code
+  - telehealth
+  - DevSecOps
+  - audit logging
+  - access control
+preferred-citation:
+  type: article
+  title: "Compliance as Code for HIPAA-Regulated Telehealth Software Delivery: Five Engineering Practices"
+  authors:
+    - family-names: Khrypchenko
+      given-names: Ihor
+      orcid: "https://orcid.org/0009-0007-4064-1434"
+  year: 2026
+  doi: "10.2139/ssrn.7807939"
+  url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7807939"
+  journal: "SSRN Electronic Journal"

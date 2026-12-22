@@ -1,0 +1,66 @@
+# Continuous Integration PHI Detection Ruleset
+# Companion template to Section 4.1 of:
+# "Compliance as Code for HIPAA-Regulated Telehealth Software Delivery: Five Engineering Practices"
+# DOI: 10.2139/ssrn.7807939
+#
+# Safety net executed on every pull request to verify that PHI-classified stores,
+# fields, and endpoints are accessed only through the approved data-access layer.
+
+schema_version: "1.0"
+approved_data_access_layer:
+  module_paths:
+    - "src/platform/phi_dal/**"
+    - "packages/compliant-data-access/**"
+  guarantees:
+    - "encryption_at_rest_and_in_transit"
+    - "automatic_access_logging"
+    - "minimum_necessary_field_selection"
+
+data_classification:
+  phi_tables:
+    - "patients"
+    - "clinical_records"
+    - "prescriptions"
+    - "lab_results"
+  phi_fields:
+    - "patient_name"
+    - "date_of_birth"
+    - "medical_record_number"
+    - "diagnosis_code"
+    - "street_address"
+    - "phone_number"
+    - "email_address"
+
+rules:
+  - id: "PHI-CI-001"
+    name: "Direct query to PHI-classified table outside approved DAL"
+    severity: "error"
+    scope:
+      include: ["src/**/*.ts", "src/**/*.py", "src/**/*.go"]
+      exclude: ["src/platform/phi_dal/**", "**/*.test.*"]
+    match_patterns:
+      - '(?i)\b(SELECT|INSERT|UPDATE|DELETE)\b[\s\S]{0,120}\b(patients|clinical_records|prescriptions|lab_results)\b'
+    remediation: "Route all reads and writes to PHI-classified tables through the approved data-access layer (src/platform/phi_dal)."
+    hipaa_mapping: "45 CFR 164.312(a), (c)"
+
+  - id: "PHI-CI-002"
+    name: "Unredacted request body or PHI field passed to application logger"
+    severity: "error"
+    scope:
+      include: ["src/**/*.ts", "src/**/*.py", "src/**/*.go"]
+      exclude: ["**/*.test.*"]
+    match_patterns:
+      - '(?i)logger\.(info|debug|warn|error)\([^\)]*(req\.body|request\.body|patient_name|date_of_birth|medical_record_number)'
+    remediation: "Log opaque correlation IDs and structured metadata only; never log raw request bodies or PHI fields."
+    hipaa_mapping: "45 CFR 164.312(a), (c)"
+
+  - id: "PHI-CI-003"
+    name: "Unencrypted HTTP call to internal or external endpoint"
+    severity: "error"
+    scope:
+      include: ["src/**/*.ts", "src/**/*.py", "src/**/*.go", "config/**/*.yaml"]
+      exclude: ["**/*.test.*"]
+    match_patterns:
+      - 'http://(?!localhost|127\.0\.0\.1)'
+    remediation: "Use TLS (https://) for all inter-service and outbound endpoints carrying or adjacent to PHI."
+    hipaa_mapping: "45 CFR 164.312(e)(1)"

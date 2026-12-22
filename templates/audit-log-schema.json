@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/hipaa-infrastructure-audit-record.schema.json",
+  "title": "Infrastructure-Level HIPAA Audit Log Record",
+  "description": "Schema for automatic audit records emitted by the authorization proxy for every request to a PHI-classified endpoint (Section 4.3, DOI: 10.2139/ssrn.7807939). Written to an independent audit store with separate access controls.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "timestamp",
+    "duration_ms",
+    "authenticated_identity",
+    "service",
+    "resource",
+    "http_method",
+    "phi_classification",
+    "access_basis",
+    "decision"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "authenticated_identity": {
+      "type": "object",
+      "required": [
+        "subject_id",
+        "roles"
+      ],
+      "properties": {
+        "subject_id": {
+          "type": "string",
+          "description": "Opaque authenticated user or service principal identifier."
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "session_id": {
+          "type": "string"
+        }
+      }
+    },
+    "service": {
+      "type": "string"
+    },
+    "resource": {
+      "type": "object",
+      "required": [
+        "endpoint",
+        "resource_type"
+      ],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "description": "Matched route pattern, e.g., /api/patients/{id}/records."
+        },
+        "resource_type": {
+          "type": "string"
+        },
+        "resource_id": {
+          "type": "string",
+          "description": "Opaque resource identifier without embedded PHI."
+        }
+      }
+    },
+    "http_method": {
+      "type": "string",
+      "enum": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    "phi_classification": {
+      "type": "string",
+      "enum": [
+        "none",
+        "low",
+        "high"
+      ]
+    },
+    "access_basis": {
+      "type": "object",
+      "required": [
+        "matched_role",
+        "policy_version"
+      ],
+      "properties": {
+        "matched_role": {
+          "type": "string"
+        },
+        "abac_context": {
+          "type": "string",
+          "description": "Contextual justification evaluated by the proxy (e.g., patient_self ownership check)."
+        },
+        "policy_version": {
+          "type": "string",
+          "description": "Git commit SHA or policy bundle version."
+        }
+      }
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "permitted",
+        "denied"
+      ]
+    },
+    "denial_reason": {
+      "type": "string"
+    },
+    "correlation_id": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

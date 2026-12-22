@@ -1,0 +1,52 @@
+# Declarative Infrastructure-Level Access Control Policy
+# Companion template to Section 4.2 of:
+# "Compliance as Code for HIPAA-Regulated Telehealth Software Delivery: Five Engineering Practices"
+# DOI: 10.2139/ssrn.7807939
+#
+# Enforced by an authorization proxy (policy enforcement point) in front of every service.
+# Versioned and code-reviewed alongside the service repository.
+
+schema_version: "1.0"
+service: "patient-records-service"
+default_policy:
+  deny_unmatched_routes: true
+  require_tls: true
+  require_authentication: true
+  audit_level: "standard"
+
+roles:
+  provider:
+    description: "Licensed clinician providing care to assigned patients."
+  care_coordinator:
+    description: "Operational staff coordinating patient care and follow-ups."
+  patient_self:
+    description: "Authenticated patient accessing only their own resources."
+
+endpoints:
+  /api/patients/{id}/records:
+    methods: ["GET", "PATCH"]
+    required_roles: ["provider", "care_coordinator"]
+    phi_classification: "high"
+    audit_level: "detailed"
+    minimum_necessary: true
+    hipaa_mapping:
+      - "45 CFR 164.312(a)(1) Access Control"
+      - "45 CFR 164.312(b) Audit Controls"
+
+  /api/patients/{id}/preferences:
+    methods: ["GET", "PUT"]
+    required_roles: ["provider", "care_coordinator", "patient_self"]
+    phi_classification: "low"
+    audit_level: "standard"
+    minimum_necessary: true
+    abac_conditions:
+      patient_self:
+        rule: "subject.patient_id == path.id"
+        description: "A patient may access only their own preferences."
+
+  /api/health:
+    methods: ["GET"]
+    required_roles: []
+    allow_unauthenticated: true
+    phi_classification: "none"
+    audit_level: "none"
